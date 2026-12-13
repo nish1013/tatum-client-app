@@ -82,5 +82,8 @@
     "setupFiles": [
       "../test/setupEnv.ts"
     ]
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.2"
   }
 }
