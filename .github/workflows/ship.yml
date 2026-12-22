@@ -1,0 +1,46 @@
+name: ship
+
+on:
+  push:
+    branches: ["ship/**"]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: ship-main
+  cancel-in-progress: false
+
+jobs:
+  ship:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Open the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          git fetch origin "$BASE"
+          title="$(git log -1 --format=%s)"
+          body="$(git log --reverse --format='- %s' "origin/$BASE..HEAD")"
+          gh pr view "$BRANCH" --json number >/dev/null 2>&1 \
+            || gh pr create --base "$BASE" --head "$BRANCH" --title "$title" --body "$body"
+      - name: Run the gate
+        run: |
+          set -euo pipefail
+          if ! make -n ci >/dev/null 2>&1; then
+            echo "The repo has no 'make ci' target. A ship needs a gate."
+            exit 1
+          fi
+          make ci
+      - name: Rebase-merge the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: gh pr merge "$BRANCH" --rebase
