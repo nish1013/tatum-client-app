@@ -5,7 +5,6 @@ import {
   Bitcoin,
   ITatumSdkChain,
   Network,
-  TatumConfig,
   TatumSDK,
 } from '@tatumio/tatum';
 
@@ -70,7 +69,7 @@ export class TatumService implements BlockchainService {
         network,
         apiKey: { v4: this.getApiKey(network) },
         verbose: true,
-      } as TatumConfig);
+      });
     }
 
     return this.tatumInstances[network] as T;
