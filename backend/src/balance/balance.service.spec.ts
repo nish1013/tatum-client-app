@@ -2,7 +2,6 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { BalanceService } from './balance.service';
 import { BlockchainServiceFactory } from '../core/blockchain/blockchain.service.factory';
 import { BlockchainService } from '../core';
-import { BlockchainBalance } from '../core/blockchain/interfaces/blockchain.balance';
 import BigNumber from 'bignumber.js';
 import { BlockchainNetwork } from '@lib/common';
 
@@ -14,7 +13,7 @@ describe('BalanceService', () => {
   beforeEach(async () => {
     mockBlockchainService = {
       getBalance: jest.fn(),
-    } as unknown as jest.Mocked<BlockchainService>;
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -40,7 +39,7 @@ describe('BalanceService', () => {
     it('should return the correct balance when API response is valid', async () => {
       mockBlockchainService.getBalance.mockResolvedValue({
         balance: new BigNumber('0.003634865693567631'),
-      } as BlockchainBalance);
+      });
 
       const balance = await service.getBalance(
         BlockchainNetwork.ETHEREUM,
@@ -57,7 +56,7 @@ describe('BalanceService', () => {
     it('should return 0 if no balance is found', async () => {
       mockBlockchainService.getBalance.mockResolvedValue({
         balance: new BigNumber('0'),
-      } as BlockchainBalance);
+      });
 
       const balance = await service.getBalance(
         BlockchainNetwork.ETHEREUM,
