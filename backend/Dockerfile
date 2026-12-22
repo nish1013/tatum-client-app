@@ -1,5 +1,5 @@
 # Stage 1: Build Application
-FROM node:18-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /app
 RUN mkdir -p backend lib/common
@@ -28,7 +28,7 @@ COPY backend ./
 RUN npm run build
 
 # Stage 2: Production Image
-FROM node:18-alpine
+FROM node:24-alpine
 
 WORKDIR /app
 
